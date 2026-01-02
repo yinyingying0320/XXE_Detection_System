@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block title %}API文档 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">API文档</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button class="btn btn-sm btn-outline-primary" id="download-postman">
+                <i class="fas fa-download me-1"></i>Postman集合
+            </button>
+            <button class="btn btn-sm btn-outline-success" id="test-api">
+                <i class="fas fa-vial me-1"></i>API测试
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 侧边导航 -->
+    <div class="col-md-3">
+        <div class="sticky-top" style="top: 80px;">
+            <nav id="api-nav" class="nav flex-column">
+                <h6 class="nav-link text-muted fw-bold">快速导航</h6>
+                <a class="nav-link" href="#authentication">身份验证</a>
+                <a class="nav-link" href="#detection">漏洞检测</a>
+                <a class="nav-link" href="#batch-detection">批量检测</a>
+                <a class="nav-link" href="#history">检测历史</a>
+                <a class="nav-link" href="#models">模型管理</a>
+                <a class="nav-link" href="#users">用户管理</a>
+                <a class="nav-link" href="#system">系统管理</a>
+
+                <h6 class="nav-link text-muted fw-bold mt-3">代码示例</h6>
+                <a class="nav-link" href="#python-examples">Python</a>
+                <a class="nav-link" href="#javascript-examples">JavaScript</a>
+                <a class="nav-link" href="#curl-examples">cURL</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="col-md-9">
+        <!-- 介绍 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title">XXE漏洞检测系统 API</h4>
+                <p class="card-text">
+                    欢迎使用XXE漏洞检测系统的RESTful API。本文档提供了所有可用端点的详细说明、请求示例和响应格式。
+                </p>
+                <div class="alert alert-info">
+                    <strong>基础URL:</strong> <code>{{ request.host_url }}api</code><br>
+                    <strong>默认格式:</strong> JSON<br>
+                    <strong>认证方式:</strong> JWT Token
+                </div>
+            </div>
+        </div>
+
+        <!-- 身份验证 -->
+        <section id="authentication" class="mb-5">
+            <h3 class="mb-3">身份验证</h3>
+            <p>所有API请求都需要在Header中包含有效的JWT令牌。</p>
+
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">获取访问令牌</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-success me-2">POST</span>
+                        <code>/api/auth/login</code>
+                    </div>
+
+                    <h6>请求参数</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>username</code></td>
+                                    <td>string</td>
+                                    <td>是</td>
+                                    <td>用户名</td>
+                                </tr>
+                                <tr>
+                                    <td><code>password</code></td>
+                                    <td>string</td>
+                                    <td>是</td>
+                                    <td>密码</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h6>请求示例</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "username": "your_username",
+  "password": "your_password"
+}</code></pre>
+
+                    <h6>响应示例</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "success": true,
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@example.com",
+    "role": "admin"
+  }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 漏洞检测 -->
+        <section id="detection" class="mb-5">
+            <h3 class="mb-3">漏洞检测</h3>
+
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">单文件检测</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-success me-2">POST</span>
+                        <code>/api/detect</code>
+                    </div>
+
+                    <h6>请求参数</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>xml_content</code></td>
+                                    <td>string</td>
+                                    <td>是</td>
+                                    <td>XML内容</td>
+                                </tr>
+                                <tr>
+                                    <td><code>model_type</code></td>
+                                    <td>string</td>
+                                    <td>否</td>
+                                    <td>检测模型 (svm, rf, lstm)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h6>请求示例</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "xml_content": "&lt;?xml version=\"1.0\"?&gt;&lt;!DOCTYPE test [&lt;!ENTITY xxe SYSTEM \"file:///etc/passwd\"&gt;]&gt;&lt;test&gt;&amp;xxe;&lt;/test&gt;",
+  "model_type": "svm"
+}</code></pre>
+
+                    <h6>响应示例</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "success": true,
+  "result": {
+    "is_vulnerable": true,
+    "confidence": 0.956,
+    "probabilities": {
+      "safe": 0.044,
+      "vulnerable": 0.956
+    },
+    "model_used": "svm",
+    "features_extracted": 15
+  },
+  "analysis": {
+    "vulnerabilities_found": 2,
+    "overall_severity": "高危",
+    "vulnerabilities": [...],
+    "repair_suggestions": [...]
+  }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 批量检测 -->
+        <section id="batch-detection" class="mb-5">
+            <h3 class="mb-3">批量检测</h3>
+
+            <div class="card mb-3">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">批量文件检测</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-success me-2">POST</span>
+                        <code>/api/batch-detect</code>
+                    </div>
+
+                    <h6>请求参数</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>参数</th>
+                                    <th>类型</th>
+                                    <th>必填</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>files</code></td>
+                                    <td>array</td>
+                                    <td>是</td>
+                                    <td>文件列表</td>
+                                </tr>
+                                <tr>
+                                    <td><code>model_type</code></td>
+                                    <td>string</td>
+                                    <td>否</td>
+                                    <td>检测模型</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h6>请求示例</h6>
+                    <pre class="bg-light p-3 rounded"><code>{
+  "files": [
+    {
+      "filename": "test1.xml",
+      "content": "&lt;?xml version=\"1.0\"?&gt;&lt;root&gt;test&lt;/root&gt;"
+    },
+    {
+      "filename": "test2.xml",
+      "content": "&lt;?xml version=\"1.0\"?&gt;&lt;!DOCTYPE test [&lt;!ENTITY xxe SYSTEM \"file:///etc/passwd\"&gt;]&gt;&lt;test&gt;&amp;xxe;&lt;/test&gt;"
+    }
+  ],
+  "model_type": "svm"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 代码示例 -->
+        <section id="python-examples" class="mb-5">
+            <h3 class="mb-3">Python代码示例</h3>
+
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="pythonTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#python-basic">
+                                基础检测
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#python-batch">
+                                批量检测
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#python-auth">
+                                身份验证
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="python-basic">
+                            <pre class="bg-light p-3 rounded"><code>import requests
+import json
+
+# API配置
+BASE_URL = "{{ request.host_url }}api"
+TOKEN = "your_jwt_token_here"
+
+def detect_xxe(xml_content, model_type="svm"):
+    headers = {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json"
+    }
+
+    data = {
+        "xml_content": xml_content,
+        "model_type": model_type
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/detect",
+        headers=headers,
+        json=data
+    )
+
+    if response.status_code == 200:
+        return response.json()
+    else:
+        raise Exception(f"API请求失败: {response.status_code}")
+
+# 使用示例
+xml_test = '''&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE test [
+    &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;
+]&gt;
+&lt;test&gt;&amp;xxe;&lt;/test&gt;'''
+
+result = detect_xxe(xml_test, "svm")
+print(f"检测结果: {'有漏洞' if result['result']['is_vulnerable'] else '安全'}")
+print(f"置信度: {result['result']['confidence']:.2%}")</code></pre>
+                        </div>
+
+                        <div class="tab-pane fade" id="python-batch">
+                            <pre class="bg-light p-3 rounded"><code>import requests
+import os
+
+def batch_detect_xml_files(folder_path, model_type="svm"):
+    headers = {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json"
+    }
+
+    files = []
+    for filename in os.listdir(folder_path):
+        if filename.endswith('.xml'):
+            filepath = os.path.join(folder_path, filename)
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+                files.append({
+                    "filename": filename,
+                    "content": content
+                })
+
+    data = {
+        "files": files,
+        "model_type": model_type
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/batch-detect",
+        headers=headers,
+        json=data
+    )
+
+    return response.json()
+
+# 使用示例
+results = batch_detect_xml_files("./xml_files", "svm")
+for result in results:
+    print(f"文件: {result['filename']}")
+    print(f"结果: {'有漏洞' if result['is_vulnerable'] else '安全'}")
+    print("---")</code></pre>
+                        </div>
+
+                        <div class="tab-pane fade" id="python-auth">
+                            <pre class="bg-light p-3 rounded"><code>import requests
+
+def login(username, password):
+    data = {
+        "username": username,
+        "password": password
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/auth/login",
+        json=data
+    )
+
+    if response.status_code == 200:
+        result = response.json()
+        return result['token']
+    else:
+        raise Exception("登录失败")
+
+# 使用示例
+try:
+    token = login("your_username", "your_password")
+    print(f"获取到的Token: {token}")
+except Exception as e:
+    print(f"错误: {e}")</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- JavaScript示例 -->
+        <section id="javascript-examples" class="mb-5">
+            <h3 class="mb-3">JavaScript代码示例</h3>
+
+            <div class="card">
+                <div class="card-body">
+                    <pre class="bg-light p-3 rounded"><code>// 使用Fetch API进行检测
+async function detectXXE(xmlContent, modelType = 'svm') {
+    const response = await fetch('/api/detect', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            xml_content: xmlContent,
+            model_type: modelType
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error('检测请求失败');
+    }
+
+    return await response.json();
+}
+
+// 使用示例
+const xmlTest = `&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE test [
+    &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;
+]&gt;
+&lt;test&gt;&amp;xxe;&lt;/test&gt;`;
+
+detectXXE(xmlTest, 'svm')
+    .then(result => {
+        console.log('检测结果:', result);
+    })
+    .catch(error => {
+        console.error('错误:', error);
+    });</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 错误代码 -->
+        <section class="mb-5">
+            <h3 class="mb-3">错误代码</h3>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>代码</th>
+                            <th>描述</th>
+                            <th>解决方案</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>400</code></td>
+                            <td>请求参数错误</td>
+                            <td>检查请求参数格式和必填字段</td>
+                        </tr>
+                        <tr>
+                            <td><code>401</code></td>
+                            <td>未授权访问</td>
+                            <td>检查Token是否有效或已过期</td>
+                        </tr>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td>权限不足</td>
+                            <td>确认用户角色是否有权限执行该操作</td>
+                        </tr>
+                        <tr>
+                            <td><code>500</code></td>
+                            <td>服务器内部错误</td>
+                            <td>联系系统管理员或稍后重试</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api_documentation.js') }}"></script>
+{% endblock %}

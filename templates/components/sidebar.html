@@ -1,0 +1,137 @@
+{% set current = request.endpoint %}
+<nav id="sidebar" class="app-sidebar">
+    <div class="sidebar-inner">
+        <div class="sidebar-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <span class="brand-mark"><i class="fas fa-shield-alt"></i></span>
+                <div class="brand-meta">
+                    <span class="brand-title">XXE检测中心</span>
+                    <small class="text-muted">安全防护 · 实时检测</small>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary sidebar-toggle" id="sidebar-toggle" type="button" aria-label="折叠侧边栏">
+                <i class="fas fa-angle-double-left"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user d-flex align-items-center">
+            <div class="avatar-circle me-2">
+                {% if session.username %}{{ session.username[:1]|upper }}{% else %}访{% endif %}
+            </div>
+            <div class="flex-grow-1">
+                <div class="fw-semibold text-dark mb-0">{% if session.username %}{{ session.username }}{% else %}未登录{% endif %}</div>
+                <small class="text-muted">{% if session.user_id %}{{ session.role | default('用户') }} · 在线{% else %}请先登录{% endif %}</small>
+            </div>
+            {% if not session.user_id %}
+            <a class="btn btn-primary btn-sm" href="{{ url_for('login') }}">登录</a>
+            {% endif %}
+        </div>
+
+        <div class="menu-section">
+            <p class="menu-title">概览与检测</p>
+            <a class="nav-link d-flex align-items-center {% if current == 'index' %}active{% endif %}" href="{{ url_for('index') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="系统概览">
+                <i class="nav-icon fas fa-gauge-high"></i>
+                <span class="nav-label">系统概览</span>
+            </a>
+            <a class="nav-link d-flex align-items-center {% if current in ['detection','api_detect'] %}active{% endif %}" href="{{ url_for('detection') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="单文件检测">
+                <i class="nav-icon fas fa-file-code"></i>
+                <span class="nav-label">单文件检测</span>
+            </a>
+            <a class="nav-link d-flex align-items-center {% if current == 'batch_detection' %}active{% endif %}" href="{{ url_for('batch_detection') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="批量检测">
+                <i class="nav-icon fas fa-layer-group"></i>
+                <span class="nav-label">批量检测</span>
+            </a>
+            <a class="nav-link d-flex align-items-center {% if current == 'history' %}active{% endif %}" href="{{ url_for('history') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="检测历史">
+                <i class="nav-icon fas fa-history"></i>
+                <span class="nav-label">检测历史</span>
+            </a>
+        </div>
+
+        <div class="menu-section">
+            <p class="menu-title">模型与系统</p>
+            <div class="nav-group">
+                <button class="nav-link nav-group-toggle d-flex align-items-center {% if current in ['model_management'] %}active{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-model" aria-expanded="true">
+                    <i class="nav-icon fas fa-cube"></i>
+                    <span class="nav-label">模型管理</span>
+                    <i class="ms-auto fas fa-chevron-down small"></i>
+                </button>
+                <div id="menu-model" class="collapse {% if current in ['model_management'] %}show{% endif %}">
+                    <a class="nav-sublink {% if current == 'model_management' %}active{% endif %}" href="{{ url_for('model_management') }}#model-overview">模型状态</a>
+                    <a class="nav-sublink" href="{{ url_for('model_management') }}#model-train">模型训练</a>
+                    <a class="nav-sublink" href="{{ url_for('model_management') }}#model-performance">性能对比</a>
+                </div>
+            </div>
+
+            {% if session.role == 'admin' %}
+            <div class="nav-group">
+                <button class="nav-link nav-group-toggle d-flex align-items-center {% if current in ['user_management','system_logs','settings'] %}active{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-system" aria-expanded="true">
+                    <i class="nav-icon fas fa-gear"></i>
+                    <span class="nav-label">系统管理</span>
+                    <i class="ms-auto fas fa-chevron-down small"></i>
+                </button>
+                <div id="menu-system" class="collapse {% if current in ['user_management','system_logs','settings'] %}show{% endif %}">
+                    <a class="nav-sublink {% if current == 'user_management' %}active{% endif %}" href="{{ url_for('user_management') }}">用户管理</a>
+                    <a class="nav-sublink {% if current == 'system_logs' %}active{% endif %}" href="{{ url_for('system_logs') }}">系统日志</a>
+                    <a class="nav-sublink {% if current == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}">系统设置</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <a class="nav-link d-flex align-items-center {% if current == 'api_documentation' %}active{% endif %}" href="{{ url_for('api_documentation') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="API文档">
+                <i class="nav-icon fas fa-book"></i>
+                <span class="nav-label">API文档</span>
+            </a>
+            <a class="nav-link d-flex align-items-center {% if current == 'about' %}active{% endif %}" href="{{ url_for('about') }}" data-bs-toggle="tooltip" data-bs-placement="right" title="关于系统">
+                <i class="nav-icon fas fa-circle-info"></i>
+                <span class="nav-label">关于系统</span>
+            </a>
+        </div>
+
+        <div class="sidebar-status card mt-4">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="fw-semibold">系统状态</div>
+                    <span class="badge bg-success text-white">正常</span>
+                </div>
+                <div class="system-status">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-dot bg-success me-2"></span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <small>CPU 使用率</small>
+                                <small class="text-success" id="cpu-usage">42%</small>
+                            </div>
+                            <div class="progress status-progress">
+                                <div class="progress-bar bg-success" style="width: 42%" id="cpu-usage-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-dot bg-warning me-2"></span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <small>内存使用</small>
+                                <small class="text-warning" id="memory-usage">68%</small>
+                            </div>
+                            <div class="progress status-progress">
+                                <div class="progress-bar bg-warning" style="width: 68%" id="memory-usage-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="status-dot bg-info me-2"></span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <small>今日检测</small>
+                                <small class="text-info" id="today-detections">0</small>
+                            </div>
+                            <div class="progress status-progress">
+                                <div class="progress-bar bg-info" style="width: 0%" id="today-detections-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

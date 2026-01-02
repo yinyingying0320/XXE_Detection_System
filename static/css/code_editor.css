@@ -1,0 +1,115 @@
+/* 代码编辑器样式 */
+#code-editor {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ace_editor {
+    border-radius: 0.35rem;
+    border: 1px solid #d1d3e2;
+}
+
+.ace_gutter {
+    background: #f8f9fa !important;
+    border-right: 1px solid #e3e6f0;
+}
+
+.ace_gutter-cell {
+    padding-left: 15px !important;
+    padding-right: 10px !important;
+}
+
+/* 行号高亮 */
+.ace_gutter-cell.ace_error {
+    background-color: #f8d7da !important;
+    color: #721c24 !important;
+}
+
+.ace_gutter-cell.ace_warning {
+    background-color: #fff3cd !important;
+    color: #856404 !important;
+}
+
+.ace_gutter-cell.ace_info {
+    background-color: #d1ecf1 !important;
+    color: #0c5460 !important;
+}
+
+/* 代码高亮 */
+.ace_vulnerability {
+    background-color: #f8d7da !important;
+    border-bottom: 2px wavy #dc3545;
+}
+
+.ace_warning {
+    background-color: #fff3cd !important;
+    border-bottom: 2px wavy #ffc107;
+}
+
+.ace_safe {
+    background-color: #d1edff !important;
+}
+
+/* 编辑器工具栏 */
+.editor-toolbar {
+    background: #f8f9fa;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.editor-toolbar .btn-group {
+    margin-right: 1rem;
+}
+
+/* 文件预览 */
+#file-preview {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    background: #f8f9fa;
+    border: 1px solid #e3e6f0;
+    border-radius: 0.35rem;
+}
+
+/* 语法高亮 */
+.hljs {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* 行内代码 */
+code {
+    background: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.2rem;
+    font-size: 0.875em;
+    color: #e83e8c;
+}
+
+/* 代码块 */
+pre {
+    background: #f8f9fa;
+    border: 1px solid #e3e6f0;
+    border-radius: 0.35rem;
+    padding: 1rem;
+    overflow-x: auto;
+}
+
+/* 代码行高亮 */
+.highlight-line {
+    background-color: #fff3cd;
+    border-left: 3px solid #ffc107;
+    padding-left: 0.5rem;
+    margin-left: -0.5rem;
+}
+
+.error-line {
+    background-color: #f8d7da;
+    border-left: 3px solid #dc3545;
+    padding-left: 0.5rem;
+    margin-left: -0.5rem;
+}

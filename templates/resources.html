@@ -1,0 +1,73 @@
+<!-- 本地Bootstrap资源引入模板 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XXE检测系统 - 资源加载优化</title>
+
+    <!-- 本地Bootstrap CSS (替代CDN) -->
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+    <!-- 本地Font Awesome (图标库本地化) -->
+    <link rel="stylesheet" href="/static/css/all.min.css">
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- 预加载关键资源 -->
+    <link rel="preload" href="/static/js/bootstrap.bundle.min.js" as="script">
+    <link rel="preload" href="/static/js/chart.min.js" as="script">
+</head>
+<body>
+    <!-- 页面内容 -->
+
+    <!-- 本地JavaScript资源 (按加载优先级排序) -->
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/chart.min.js"></script>
+    <script src="/static/js/model_management.js"></script>
+    <script src="/static/js/system_logs.js"></script>
+    <script src="/static/js/man.js"></script>
+
+    <!-- 资源加载失败降级处理 -->
+    <script>
+        // 检查Bootstrap是否加载成功
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap加载失败，使用降级方案');
+            // 基础模态框降级实现
+            window.bootstrap = window.bootstrap || {
+                Modal: class {
+                    constructor(el) {
+                        this.el = el;
+                        this.el.style.display = 'block';
+                        // 简单的关闭处理
+                        this.el.querySelectorAll('[data-bs-dismiss="modal"]').forEach(btn => {
+                            btn.addEventListener('click', () => this.hide());
+                        });
+                    }
+                    show() { this.el.style.display = 'block'; }
+                    hide() { this.el.style.display = 'none'; }
+                }
+            };
+
+            // 基础提示框降级
+            window.XXEDetection = window.XXEDetection || {
+                ui: {
+                    showAlert: function(message, type = 'info', duration = 3000) {
+                        const alert = document.createElement('div');
+                        alert.className = `alert alert-${type} fixed-top m-3`;
+                        alert.style.zIndex = '9999';
+                        alert.innerHTML = message;
+                        document.body.appendChild(alert);
+                        setTimeout(() => alert.remove(), duration);
+                    },
+                    initializeTooltips: function() {}
+                },
+                utils: {
+                    formatDateTime: function(date) {
+                        return new Date(date).toLocaleString();
+                    }
+                }
+            };
+        }
+    </script>
+</body>
+</html>

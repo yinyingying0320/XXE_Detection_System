@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}关于系统 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">关于系统</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- 系统介绍 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title">XXE漏洞检测系统</h3>
+                <p class="card-text">
+                    基于机器学习和深度学习的XML外部实体注入（XXE）漏洞智能检测平台。
+                    系统集成了多种检测模型，提供准确的漏洞识别和详细的修复建议。
+                </p>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5>核心特性</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>多模型联合检测</li>
+                            <li><i class="fas fa-check text-success me-2"></i>实时漏洞分析</li>
+                            <li><i class="fas fa-check text-success me-2"></i>精准行号定位</li>
+                            <li><i class="fas fa-check text-success me-2"></i>详细修复建议</li>
+                            <li><i class="fas fa-check text-success me-2"></i>批量文件检测</li>
+                            <li><i class="fas fa-check text-success me-2"></i>历史记录管理</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>技术优势</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-bolt text-warning me-2"></i>高准确率检测</li>
+                            <li><i class="fas fa-rocket text-warning me-2"></i>快速响应速度</li>
+                            <li><i class="fas fa-shield-alt text-warning me-2"></i>安全可靠</li>
+                            <li><i class="fas fa-expand-arrows-alt text-warning me-2"></i>可扩展架构</li>
+                            <li><i class="fas fa-chart-line text-warning me-2"></i>性能监控</li>
+                            <li><i class="fas fa-cogs text-warning me-2"></i>易于部署</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术架构 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">技术架构</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fab fa-python fa-3x text-primary mb-2"></i>
+                                <h6>后端框架</h6>
+                                <small>Flask + SQLAlchemy</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fab fa-js-square fa-3x text-warning mb-2"></i>
+                                <h6>前端技术</h6>
+                                <small>Bootstrap + JavaScript</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fas fa-brain fa-3x text-success mb-2"></i>
+                                <h6>机器学习</h6>
+                                <small>Scikit-learn + TensorFlow</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <i class="fas fa-database fa-3x text-info mb-2"></i>
+                                <h6>数据存储</h6>
+                                <small>SQLite + 文件系统</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 版本历史 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">版本历史</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-badge bg-success"></div>
+                        <div class="timeline-panel">
+                            <div class="timeline-heading">
+                                <h6 class="timeline-title">v1.0.0</h6>
+                                <small class="text-muted">2025-12-10</small>
+                            </div>
+                            <div class="timeline-body">
+                                <p>正式版本</p>
+                                <ul>
+                                    <li>实现基础XXE漏洞检测功能</li>
+                                    <li>集成SVM、随机森林、LSTM模型</li>
+                                    <li>提供完整的Web管理界面</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-badge bg-info"></div>
+                        <div class="timeline-panel">
+                            <div class="timeline-heading">
+                                <h6 class="timeline-title">v0.9.0</h6>
+                                <small class="text-muted">2025-11-15</small>
+                            </div>
+                            <div class="timeline-body">
+                                <p>测试版本</p>
+                                <ul>
+                                    <li>完成核心检测算法开发</li>
+                                    <li>实现基础用户界面</li>
+                                    <li>进行系统性能测试</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- 系统信息 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">系统信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>系统版本</span>
+                        <span class="badge bg-primary">v1.0.0</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>最后更新</span>
+                        <span>2025-12-20</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>开发者</span>
+                        <span>计算机科学与技术专业</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>许可证</span>
+                        <span>MIT License</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>支持</span>
+                        <span>技术支持</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">使用统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h4 class="text-primary" id="total-detections">0</h4>
+                                <small>总检测次数</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h4 class="text-success" id="vulnerabilities-found">0</h4>
+                                <small>发现漏洞</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h4 class="text-info" id="users-count">0</h4>
+                                <small>注册用户</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-light">
+                            <div class="card-body py-2">
+                                <h4 class="text-warning" id="system-uptime">0</h4>
+                                <small>运行天数</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 支持与反馈 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">支持与反馈</h5>
+            </div>
+            <div class="card-body">
+                <p>如果您在使用过程中遇到任何问题或有改进建议，请通过以下方式联系我们：</p>
+
+                <div class="mb-3">
+                    <h6>技术支持</h6>
+                    <p class="mb-1">
+                        <i class="fas fa-envelope me-2"></i>
+                        support@xxe-detection.com
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-book me-2"></i>
+                        <a href="{{ url_for('api_documentation') }}">API文档</a>
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <h6>问题反馈</h6>
+                    <p>请详细描述您遇到的问题，包括：</p>
+                    <ul>
+                        <li>系统版本信息</li>
+                        <li>问题重现步骤</li>
+                        <li>错误日志信息</li>
+                        <li>期望的行为</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>注意：</strong> 本系统为学术研究项目，建议在生产环境中进行充分测试。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/about.js') }}"></script>
+{% endblock %}

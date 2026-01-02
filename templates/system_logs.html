@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}系统日志 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">系统日志</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button class="btn btn-sm btn-outline-primary" id="refresh-logs">
+                <i class="fas fa-sync-alt me-1"></i>刷新
+            </button>
+            <button class="btn btn-sm btn-outline-success" id="export-logs">
+                <i class="fas fa-download me-1"></i>导出日志
+            </button>
+            <button class="btn btn-sm btn-outline-danger" id="clear-logs">
+                <i class="fas fa-trash me-1"></i>清空日志
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 日志统计 -->
+<div class="row">
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            总日志数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-logs">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            信息日志
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="info-logs">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            警告日志
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="warning-logs">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            错误日志
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="error-logs">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            今日日志
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="today-logs">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 mb-4">
+        <div class="card border-left-secondary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                            日志大小
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="log-size">0 MB</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 日志筛选 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form id="log-filter-form">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">日志级别</label>
+                            <select class="form-select" name="level">
+                                <option value="">所有级别</option>
+                                <option value="INFO">信息</option>
+                                <option value="WARNING">警告</option>
+                                <option value="ERROR">错误</option>
+                                <option value="DEBUG">调试</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">时间范围</label>
+                            <select class="form-select" name="time_range">
+                                <option value="1h">最近1小时</option>
+                                <option value="24h" selected>最近24小时</option>
+                                <option value="7d">最近7天</option>
+                                <option value="30d">最近30天</option>
+                                <option value="all">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">用户</label>
+                            <select class="form-select" name="user_id">
+                                <option value="">所有用户</option>
+                                <!-- 动态加载用户选项 -->
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">操作类型</label>
+                            <select class="form-select" name="action">
+                                <option value="">所有操作</option>
+                                <option value="login">登录</option>
+                                <option value="detection">漏洞检测</option>
+                                <option value="model_training">模型训练</option>
+                                <option value="user_management">用户管理</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">关键词搜索</label>
+                            <input type="text" class="form-control" name="search" placeholder="搜索日志内容...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">IP地址</label>
+                            <input type="text" class="form-control" name="ip_address" placeholder="过滤IP地址...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-1"></i>筛选
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 日志列表 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">日志记录</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="logs-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>级别</th>
+                                <th>用户</th>
+                                <th>操作</th>
+                                <th>IP地址</th>
+                                <th>用户代理</th>
+                                <th>详细信息</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-list">
+                            <!-- 动态加载日志列表 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <nav aria-label="Log pagination">
+                    <ul class="pagination justify-content-center" id="logs-pagination">
+                        <!-- 动态生成分页 -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 日志详情模态框 -->
+<div class="modal fade" id="logDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">日志详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="log-detail-content">
+                <!-- 动态加载日志详情 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 实时日志监控 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    实时日志监控
+                    <span class="badge bg-success ms-2" id="live-status">已连接</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="live-logs" class="bg-dark text-light p-3 rounded"
+                     style="height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px;">
+                    <!-- 实时日志显示 -->
+                </div>
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-secondary" id="clear-live-logs">
+                        <i class="fas fa-broom me-1"></i>清空
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" id="toggle-live-logs">
+                        <i class="fas fa-pause me-1"></i>暂停
+                    </button>
+                    <span class="text-muted ms-2" id="live-logs-count">0 条日志</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/system_logs.js') }}"></script>
+{% endblock %}

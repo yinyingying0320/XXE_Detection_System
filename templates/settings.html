@@ -1,0 +1,545 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">系统设置</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button class="btn btn-sm btn-outline-success" id="save-settings">
+                <i class="fas fa-save me-1"></i>保存设置
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="reset-settings">
+                <i class="fas fa-undo me-1"></i>恢复默认
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 设置导航 -->
+    <div class="col-md-3">
+        <div class="sticky-top" style="top: 80px;">
+            <nav id="settings-nav" class="nav flex-column">
+                <a class="nav-link active" href="#general" data-bs-toggle="tab">常规设置</a>
+                <a class="nav-link" href="#detection" data-bs-toggle="tab">检测设置</a>
+                <a class="nav-link" href="#security" data-bs-toggle="tab">安全设置</a>
+                <a class="nav-link" href="#performance" data-bs-toggle="tab">性能设置</a>
+                <a class="nav-link" href="#backup" data-bs-toggle="tab">备份设置</a>
+                <a class="nav-link" href="#notifications" data-bs-toggle="tab">通知设置</a>
+                <a class="nav-link" href="#maintenance" data-bs-toggle="tab">系统维护</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 设置内容 -->
+    <div class="col-md-9">
+        <div class="tab-content">
+            <!-- 常规设置 -->
+            <div class="tab-pane fade show active" id="general">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">常规设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="general-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">系统名称</label>
+                                        <input type="text" class="form-control" name="system_name"
+                                               value="XXE漏洞检测系统" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">时区设置</label>
+                                        <select class="form-select" name="timezone">
+                                            <option value="Asia/Shanghai" selected>亚洲/上海 (UTC+8)</option>
+                                            <option value="America/New_York">美洲/纽约 (UTC-5)</option>
+                                            <option value="Europe/London">欧洲/伦敦 (UTC+0)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">语言设置</label>
+                                        <select class="form-select" name="language">
+                                            <option value="zh-CN" selected>简体中文</option>
+                                            <option value="en-US">English</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">主题设置</label>
+                                        <select class="form-select" name="theme">
+                                            <option value="light" selected>浅色主题</option>
+                                            <option value="dark">深色主题</option>
+                                            <option value="auto">跟随系统</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">每页显示数量</label>
+                                        <input type="number" class="form-control" name="page_size"
+                                               value="20" min="10" max="100">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="auto_save" checked>
+                                            <label class="form-check-label">自动保存检测记录</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 检测设置 -->
+            <div class="tab-pane fade" id="detection">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">检测设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="detection-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">默认检测模型</label>
+                                        <select class="form-select" name="default_model">
+                                            <option value="svm" selected>SVM模型</option>
+                                            <option value="rf">随机森林</option>
+                                            <option value="lstm">LSTM模型</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">置信度阈值</label>
+                                        <input type="range" class="form-range" name="confidence_threshold"
+                                               min="0.5" max="0.95" step="0.05" value="0.8">
+                                        <div class="form-text">
+                                            当前值: <span id="confidence-value">80%</span>
+                                            (低于此阈值的结果将被标记为不确定)
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">最大文件大小</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="max_file_size"
+                                                   value="10" min="1" max="100">
+                                            <span class="input-group-text">MB</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">检测超时时间</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="detection_timeout"
+                                                   value="30" min="5" max="300">
+                                            <span class="input-group-text">秒</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">批量检测并发数</label>
+                                        <input type="number" class="form-control" name="batch_concurrency"
+                                               value="5" min="1" max="20">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_advanced_analysis" checked>
+                                            <label class="form-check-label">启用高级分析</label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_repair_suggestions" checked>
+                                            <label class="form-check-label">显示修复建议</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 安全设置 -->
+            <div class="tab-pane fade" id="security">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">安全设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="security-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">会话超时时间</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="session_timeout"
+                                                   value="60" min="15" max="1440">
+                                            <span class="input-group-text">分钟</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">最大登录尝试次数</label>
+                                        <input type="number" class="form-control" name="max_login_attempts"
+                                               value="5" min="3" max="10">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">账户锁定时间</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="lockout_duration"
+                                                   value="30" min="5" max="120">
+                                            <span class="input-group-text">分钟</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">密码策略</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="require_strong_password" checked>
+                                            <label class="form-check-label">要求强密码</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="password_expiration" checked>
+                                            <label class="form-check-label">密码定期过期</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">IP白名单</label>
+                                        <textarea class="form-control" name="ip_whitelist"
+                                                  rows="3" placeholder="每行一个IP地址或CIDR格式"></textarea>
+                                        <div class="form-text">留空则允许所有IP访问</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_audit_log" checked>
+                                            <label class="form-check-label">启用审计日志</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 性能设置 -->
+            <div class="tab-pane fade" id="performance">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">性能设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="performance-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">模型缓存</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_model_cache" checked>
+                                            <label class="form-check-label">启用模型缓存</label>
+                                        </div>
+                                        <div class="form-text">缓存加载的模型以提高检测速度</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">结果缓存时间</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="cache_ttl"
+                                                   value="3600" min="300" max="86400">
+                                            <span class="input-group-text">秒</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">最大内存使用</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="max_memory_usage"
+                                                   value="2048" min="512" max="8192">
+                                            <span class="input-group-text">MB</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">数据库连接池</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="db_pool_size"
+                                                   value="10" min="5" max="50">
+                                            <span class="input-group-text">连接数</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">日志级别</label>
+                                        <select class="form-select" name="log_level">
+                                            <option value="INFO" selected>信息</option>
+                                            <option value="WARNING">警告</option>
+                                            <option value="ERROR">错误</option>
+                                            <option value="DEBUG">调试</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">清理旧数据</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="auto_cleanup" checked>
+                                            <label class="form-check-label">自动清理过期数据</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 备份设置 -->
+            <div class="tab-pane fade" id="backup">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">备份设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="backup-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">自动备份</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_auto_backup" checked>
+                                            <label class="form-check-label">启用自动备份</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">备份频率</label>
+                                        <select class="form-select" name="backup_frequency">
+                                            <option value="daily" selected>每日</option>
+                                            <option value="weekly">每周</option>
+                                            <option value="monthly">每月</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">保留备份数量</label>
+                                        <input type="number" class="form-control" name="backup_retention"
+                                               value="7" min="1" max="30">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">备份目录</label>
+                                        <input type="text" class="form-control" name="backup_directory"
+                                               value="./backups">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">备份内容</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="backup_database" checked>
+                                            <label class="form-check-label">数据库</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="backup_models" checked>
+                                            <label class="form-check-label">模型文件</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="backup_logs">
+                                            <label class="form-check-label">日志文件</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <button type="button" class="btn btn-outline-primary" id="manual-backup">
+                                            <i class="fas fa-download me-1"></i>立即备份
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 通知设置 -->
+            <div class="tab-pane fade" id="notifications">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">通知设置</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="notification-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">邮件通知</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="enable_email_notifications">
+                                            <label class="form-check-label">启用邮件通知</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP服务器</label>
+                                        <input type="text" class="form-control" name="smtp_server"
+                                               placeholder="smtp.example.com">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP端口</label>
+                                        <input type="number" class="form-control" name="smtp_port"
+                                               value="587">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">发件人邮箱</label>
+                                        <input type="email" class="form-control" name="sender_email"
+                                               placeholder="noreply@example.com">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">通知事件</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="notify_high_risk" checked>
+                                            <label class="form-check-label">高风险漏洞检测</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="notify_system_errors" checked>
+                                            <label class="form-check-label">系统错误</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="notify_backup_complete">
+                                            <label class="form-check-label">备份完成</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   name="notify_user_activity">
+                                            <label class="form-check-label">用户重要活动</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">通知频率</label>
+                                        <select class="form-select" name="notification_frequency">
+                                            <option value="immediate" selected>立即通知</option>
+                                            <option value="daily">每日汇总</option>
+                                            <option value="weekly">每周汇总</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统维护 -->
+            <div class="tab-pane fade" id="maintenance">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">系统维护</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card border-warning mb-3">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h6 class="mb-0">数据清理</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">清理过期的检测记录和日志文件，释放存储空间。</p>
+                                        <button class="btn btn-outline-warning" id="cleanup-data">
+                                            <i class="fas fa-broom me-1"></i>清理数据
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="card border-info mb-3">
+                                    <div class="card-header bg-info text-white">
+                                        <h6 class="mb-0">缓存管理</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">清空系统缓存，解决可能的性能问题。</p>
+                                        <button class="btn btn-outline-info" id="clear-cache">
+                                            <i class="fas fa-sync-alt me-1"></i>清空缓存
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border-danger mb-3">
+                                    <div class="card-header bg-danger text-white">
+                                        <h6 class="mb-0">系统重启</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">重启系统服务，应用所有配置更改。</p>
+                                        <button class="btn btn-outline-danger" id="restart-system">
+                                            <i class="fas fa-power-off me-1"></i>重启系统
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="card border-success mb-3">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0">系统信息</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="system-info">
+                                            <p><strong>版本:</strong> 1.0.0</p>
+                                            <p><strong>运行时间:</strong> 15天 2小时</p>
+                                            <p><strong>数据库大小:</strong> 45.2 MB</p>
+                                            <p><strong>日志大小:</strong> 12.8 MB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

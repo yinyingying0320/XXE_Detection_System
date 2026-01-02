@@ -1,0 +1,25 @@
+# 1. 必屏蔽：Python虚拟环境目录（核心！解决你的venv警告）
+.venv/
+env/
+venv/
+ENV/
+env*/
+
+# 2. 必屏蔽：Python编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 3. 可选屏蔽：IDE/编辑器配置文件（根据你的工具选择）
+.vscode/    # VSCode
+.idea/      # PyCharm
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# 4. 可选屏蔽：日志/缓存/环境变量文件
+logs/
+*.log
+*.env
+*.pem

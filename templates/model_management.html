@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}模型管理 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">模型管理</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button class="btn btn-sm btn-outline-primary" id="refresh-models">
+                <i class="fas fa-sync-alt me-1"></i>刷新状态
+            </button>
+            <button class="btn btn-sm btn-outline-success" id="train-model">
+                <i class="fas fa-brain me-1"></i>训练模型
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 模型状态概览 -->
+<div class="row" id="model-overview">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">模型状态概览</h5>
+            </div>
+            <div class="card-body">
+                <div class="row" id="models-status">
+                    <!-- 动态加载模型状态 -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 模型性能对比 -->
+<div class="row mt-4" id="model-performance">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">模型性能对比</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="model-performance-chart" style="height:320px;"></canvas>
+                </div>
+                <div class="chart-container mt-4">
+                    <canvas id="model-response-chart" style="height:260px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 模型详细信息 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">模型详细信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>模型名称</th>
+                                <th>类型</th>
+                                <th>默认</th>
+                                <th>启用</th>
+                                <th>准确率</th>
+                                <th>召回率</th>
+                                <th>F1分数</th>
+                                <th>训练时间</th>
+                                <th>文件大小</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="models-detail">
+                            <!-- 动态加载模型详情 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 模型训练面板 -->
+<div class="row mt-4" id="model-train">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">模型训练</h5>
+            </div>
+            <div class="card-body">
+                <form id="training-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">选择模型类型</label>
+                                <select class="form-select" name="model_type" required>
+                                    <option value="">请选择模型类型</option>
+                                    <option value="svm">支持向量机 (SVM)</option>
+                                    <option value="rf">随机森林 (Random Forest)</option>
+                                    <option value="lstm">长短期记忆网络 (LSTM)</option>
+                                    <option value="ensemble">集成学习</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">训练数据集</label>
+                                <select class="form-select" name="dataset" required>
+                                    <option value="">请选择数据集</option>
+                                    <option value="default">默认数据集</option>
+                                    <option value="enhanced">增强数据集</option>
+                                    <option value="custom">自定义数据集</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">训练轮数</label>
+                                <input type="number" class="form-control" name="epochs" value="100" min="10" max="1000">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">批次大小</label>
+                                <input type="number" class="form-control" name="batch_size" value="32" min="8" max="512">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">训练参数</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="cross_validation" checked>
+                                    <label class="form-check-label">交叉验证</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="feature_selection" checked>
+                                    <label class="form-check-label">特征选择</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="hyperparameter_tuning">
+                                    <label class="form-check-label">超参数调优</label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">验证集比例</label>
+                                <input type="range" class="form-range" name="validation_split" min="0.1" max="0.5" step="0.05" value="0.2">
+                                <div class="form-text">当前值: <span id="validation-value">20%</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="start-training">
+                            <i class="fas fa-play me-2"></i>开始训练
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 训练历史 -->
+<div class="row mt-4" id="training-history-section">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">训练历史记录</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>模型</th>
+                            <th>数据集</th>
+                            <th>Epochs</th>
+                            <th>Batch</th>
+                            <th>准确率</th>
+                            <th>召回率</th>
+                            <th>F1</th>
+                            <th>耗时(s)</th>
+                            <th>状态</th>
+                        </tr>
+                        </thead>
+                        <tbody id="training-history">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 训练进度模态框 -->
+<div class="modal fade" id="trainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">模型训练进度</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="training-progress">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">训练中...</span>
+                        </div>
+                        <p>模型训练准备中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="file" id="upload-model-file" accept=".pkl,.h5" class="d-none">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/model_management.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}检测历史 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<!--<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">-->
+<!--    <h1 class="h2">检测历史记录</h1>-->
+<!--    <div class="btn-toolbar mb-2 mb-md-0">-->
+<!--        <div class="btn-group me-2">-->
+<!--            <button class="btn btn-sm btn-outline-secondary" id="export-history">-->
+<!--                <i class="fas fa-download me-1"></i>导出记录-->
+<!--            </button>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+<!-- 在 history.html 的表格上方添加 -->
+<div class="d-flex justify-content-between mb-3">
+    <h5>检测历史记录</h5>
+    <div class="btn-toolbar">
+        <!-- 搜索框将被动态添加到这里 -->
+        <button id="export-history" class="btn btn-sm btn-outline-secondary">导出记录</button>
+    </div>
+</div>
+
+<!-- 筛选条件 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form id="filter-form">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="time-range" class="form-label">时间范围</label>
+                            <select class="form-select" id="time-range" name="time_range">
+                                <option value="today">今天</option>
+                                <option value="week" selected>最近一周</option>
+                                <option value="month">最近一月</option>
+                                <option value="all">全部</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="result-filter" class="form-label">检测结果</label>
+                            <select class="form-select" id="result-filter" name="result">
+                                <option value="all">全部</option>
+                                <option value="安全">安全</option>
+                                <option value="有漏洞">有漏洞</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="model-filter" class="form-label">使用模型</label>
+                            <select class="form-select" id="model-filter" name="model">
+                                <option value="all">全部模型</option>
+                                <option value="svm">SVM</option>
+                                <option value="rf">随机森林</option>
+                                <option value="lstm">LSTM</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-1"></i>筛选
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 历史记录表格 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>文件名</th>
+                                <th>检测结果</th>
+                                <th>置信度</th>
+                                <th>使用模型</th>
+                                <th>检测时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if histories and histories.items %}
+                                {% for history in histories.items %}
+                                <tr>
+                                    <td>{{ history.id }}</td>
+                                    <td>
+                                        {% if history.filename %}
+                                            {{ history.filename }}
+                                        {% else %}
+                                            <span class="text-muted">手动输入</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set result_data = history.result|from_json %}
+                                        {% set is_vuln = result_data.is_vulnerable if result_data and result_data.is_vulnerable is defined else False %}
+                                        {% if is_vuln %}
+                                            <span class="badge bg-danger">有漏洞</span>
+                                        {% else %}
+                                            <span class="badge bg-success">安全</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set result_data = history.result|from_json %}
+                                        {% set confidence_val = (result_data.confidence * 100) if result_data and result_data.confidence is defined else 0 %}
+                                        {% set progress_class = 'bg-danger' if is_vuln else 'bg-warning' if confidence_val < 50 else 'bg-success' %}
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {{ progress_class }} history-progress"
+                                                 role="progressbar"
+                                                 data-width="{{ confidence_val }}"
+                                                 aria-valuenow="{{ confidence_val }}" aria-valuemin="0" aria-valuemax="100">
+                                                {{ "%.1f"|format(confidence_val) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ history.model_used|upper }}</span>
+                                    </td>
+                                    <td>{{ history.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary view-detail"
+                                                data-history-id="{{ history.id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger delete-record"
+                                                data-history-id="{{ history.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                                        <p>暂无检测记录</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                {% if histories and histories.pages > 1 %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if histories.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('history', page=histories.prev_num) }}">上一页</a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in histories.iter_pages() %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == histories.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('history', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if histories.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('history', page=histories.next_num) }}">下一页</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增XML查看模态框 -->
+<div class="modal fade" id="xmlModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">XML内容查看</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="xml-content">
+                <!-- XML内容将通过JS渲染 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 确保详情模态框已存在 -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">检测记录详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detail-content">
+                <!-- 详情内容将通过JS渲染 -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

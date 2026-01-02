@@ -1,0 +1,68 @@
+{% set current = request.endpoint %}
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar fixed-top">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-light btn-sm d-lg-none" type="button" id="mobile-sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+                <span class="brand-logo"><i class="fas fa-shield-alt"></i></span>
+                <span class="brand-text">
+                    <strong>XXE 漏洞检测</strong>
+                    <small class="text-light-50 d-block">Detection Console</small>
+                </span>
+            </a>
+        </div>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link {% if current == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                        <i class="fas fa-home me-1"></i> 首页
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current in ['api_detect','detection'] %}active{% endif %}" href="{{ url_for('detection') }}">
+                        <i class="fas fa-search me-1"></i> 漏洞检测
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if current == 'batch_detection' %}active{% endif %}" href="{{ url_for('batch_detection') }}">
+                        <i class="fas fa-tasks me-1"></i> 批量检测
+                    </a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav align-items-center">
+                {% if session.user_id %}
+                <li class="nav-item me-2 text-end d-none d-lg-block">
+                    <div class="text-light small fw-semibold">已登录</div>
+                    <div class="text-light-50 small">{{ session.username }} · {{ session.role | default('用户') }}</div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        <span class="avatar-circle me-2">{{ session.username[:1]|upper }}</span>
+                        <span>{{ session.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>个人设置</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('login') }}">登录</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('register') }}">注册</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}漏洞检测 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<!--suppress BuyFluidPluginNoteInspection -->
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">XXE漏洞检测</h1>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#editor-tab">
+                            <i class="fas fa-code me-1"></i>代码编辑器
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#upload-tab">
+                            <i class="fas fa-upload me-1"></i>文件上传
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <!-- 代码编辑器标签页 -->
+                    <div class="tab-pane fade show active" id="editor-tab">
+                        <div class="mb-3">
+                            <label class="form-label">选择检测模型：</label>
+                            <div class="btn-group" role="group">
+                                <input type="radio" class="btn-check" name="model-type" id="model-svm" value="svm" checked>
+                                <label class="btn btn-outline-primary" for="model-svm">SVM模型</label>
+
+                                <input type="radio" class="btn-check" name="model-type" id="model-rf" value="rf">
+                                <label class="btn btn-outline-primary" for="model-rf">随机森林</label>
+
+                                <input type="radio" class="btn-check" name="model-type" id="model-lstm" value="lstm">
+                                <label class="btn btn-outline-primary" for="model-lstm">LSTM模型</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">XML内容：</label>
+                            <div id="code-editor" style="height: 400px; border: 1px solid #ddd;">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE note [
+    &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;
+]&gt;
+&lt;note&gt;
+    &lt;from&gt;John&lt;/from&gt;
+    &lt;to&gt;Jane&lt;/to&gt;
+    &lt;message&gt;Hello &amp;xxe;&lt;/message&gt;
+&lt;/note&gt;</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button class="btn btn-secondary me-md-2" type="button" id="clear-editor">
+                                <i class="fas fa-broom me-1"></i>清空
+                            </button>
+                            <button class="btn btn-primary" type="button" id="detect-btn">
+                                <i class="fas fa-search me-1"></i>开始检测
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 文件上传标签页 -->
+                    <div class="tab-pane fade" id="upload-tab">
+                        <div class="mb-3">
+                            <label for="file-upload" class="form-label">选择XML文件：</label>
+                            <input class="form-control" type="file" id="file-upload" accept=".xml,.txt">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">文件内容预览：</label>
+                            <pre id="file-preview" class="bg-light p-3" style="height: 300px; overflow: auto;"></pre>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button class="btn btn-primary" type="button" id="detect-file-btn">
+                                <i class="fas fa-search me-1"></i>检测文件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 检测结果 -->
+<div class="row mt-4" id="result-section" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">检测结果</h5>
+            </div>
+            <div class="card-body">
+                <div id="detection-result"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 漏洞详情 -->
+<div class="row mt-4" id="vulnerability-section" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">漏洞详情分析</h5>
+            </div>
+            <div class="card-body">
+                <div id="vulnerability-details"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修复建议 -->
+<div class="row mt-4" id="repair-section" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">修复建议</h5>
+            </div>
+            <div class="card-body">
+                <div id="repair-suggestions"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+<script src="{{ url_for('static', filename='js/code_editor.js') }}"></script>
+{% endblock %}

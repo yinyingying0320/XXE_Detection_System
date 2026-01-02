@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}批量检测 - XXE漏洞检测系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">批量XML文件漏洞检测</h1>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">批量文件上传</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="batch-file-upload" class="form-label">选择多个XML文件：</label>
+                    <input class="form-control" type="file" id="batch-file-upload" multiple accept=".xml,.txt">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">检测配置：</label>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <select class="form-select" id="batch-model-type">
+                                <option value="svm">SVM模型</option>
+                                <option value="rf">随机森林</option>
+                                <option value="lstm">LSTM模型</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="auto-save" checked>
+                                <label class="form-check-label" for="auto-save">自动保存结果</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button class="btn btn-primary" type="button" id="start-batch-detection">
+                        <i class="fas fa-play me-1"></i>开始批量检测
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 文件列表 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">待检测文件列表</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>文件名</th>
+                                <th>大小</th>
+                                <th>状态</th>
+                                <th>进度</th>
+                                <th>结果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="file-list">
+                            <!-- 动态生成文件列表 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 批量检测结果 -->
+<div class="row mt-4" id="batch-result-section" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">批量检测统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h4 id="total-files">0</h4>
+                                <p>总文件数</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h4 id="safe-files">0</h4>
+                                <p>安全文件</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-danger text-white">
+                            <div class="card-body">
+                                <h4 id="vulnerable-files">0</h4>
+                                <p>漏洞文件</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h4 id="detection-rate">0%</h4>
+                                <p>完成率</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <canvas id="batch-result-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/batch_detection.js') }}"></script>
+{% endblock %}
